@@ -1,0 +1,9 @@
+node_modules/
+*.tsbuildinfo
+dist/assets/
+dist/*.js
+dist/*.css
+dist/*.svg
+dist/*.png
+dist/*.ico
+dist/vite.svg
