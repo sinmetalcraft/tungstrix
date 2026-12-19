@@ -74,7 +74,7 @@ go build -o bin/web ./web/cmd/web
 
 ADK サーバ → Gateway → Web の3段で立ち上げる。Web は `:8080`、Gateway は `:8081`、ADK サーバは `:8000` を使う。
 
-ADK Go v0.1.0 の `web api` サブランチャーは REST API を `/api/` 配下にマウントするため、
+ADK Go v2 の `web api` サブランチャーは REST API を `/api/` 配下にマウントするため、
 `ADK_UPSTREAM_URL` には末尾に `/api` を付ける点に注意。
 
 ```bash

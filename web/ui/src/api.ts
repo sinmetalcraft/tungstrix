@@ -72,21 +72,46 @@ export async function* runSSE(
   const reader = resp.body.getReader();
   const decoder = new TextDecoder();
   let buffer = '';
+  let currentEvent = '';
 
   const parseLine = (line: string): AdkEvent | null => {
     const trimmed = line.trim();
-    if (!trimmed) return null;
+    if (!trimmed) {
+      currentEvent = '';
+      return null;
+    }
+    if (trimmed.startsWith('event:')) {
+      currentEvent = trimmed.slice(6).trim();
+      return null;
+    }
     if (trimmed.startsWith('data:')) {
       const payload = trimmed.slice(5).trimStart();
       if (!payload) return null;
+      let parsed: unknown;
       try {
-        return JSON.parse(payload) as AdkEvent;
+        parsed = JSON.parse(payload);
       } catch (e) {
         console.warn('failed to parse SSE event', payload, e);
         return null;
       }
+      // ADK v2 emits `event: error` with `data: {"error": "..."}` on mid-stream errors.
+      if (
+        currentEvent === 'error' ||
+        (parsed &&
+          typeof parsed === 'object' &&
+          'error' in parsed &&
+          typeof (parsed as { error?: unknown }).error === 'string' &&
+          !('author' in parsed))
+      ) {
+        const msg =
+          parsed && typeof parsed === 'object' && 'error' in parsed
+            ? String((parsed as { error: unknown }).error)
+            : payload;
+        throw new Error(msg);
+      }
+      return parsed as AdkEvent;
     }
-    // ADK v0.1.0 writes plain "Error while running agent: ..." lines on stream error.
+    // ADK v0.1.0 compatibility: plain "Error while running agent: ..." line.
     if (trimmed.startsWith('Error ')) {
       throw new Error(trimmed);
     }

@@ -1,5 +1,5 @@
-// JSON shapes mirrored from the ADK REST API
-// (google.golang.org/adk/server/restapi/models).
+// JSON shapes mirrored from the ADK v2 REST API
+// (google.golang.org/adk/v2/server/adkrest).
 
 export interface Me {
   userId: string;
@@ -21,19 +21,20 @@ export interface Session {
 
 export interface AdkEvent {
   id: string;
-  time: number;
+  time?: number;
+  timestamp?: number;
   invocationId: string;
-  branch: string;
+  branch?: string;
   author: string;
-  partial: boolean;
-  longRunningToolIds: string[] | null;
+  partial?: boolean;
+  longRunningToolIds?: string[] | null;
   content: GenAIContent | null;
-  groundingMetadata: unknown;
-  turnComplete: boolean;
-  interrupted: boolean;
-  errorCode: string;
-  errorMessage: string;
-  actions: { stateDelta: unknown; artifactDelta: unknown };
+  groundingMetadata?: unknown;
+  turnComplete?: boolean;
+  interrupted?: boolean;
+  errorCode?: string;
+  errorMessage?: string;
+  actions?: { stateDelta: unknown; artifactDelta: unknown };
 }
 
 export interface GenAIContent {

@@ -6,7 +6,7 @@ ADK ツール内から `ctx.Session().UserID()` で **必ず認証済みユー�
 
 ## 目的
 
-ADK Go v0.1.0 の REST サーバーは認証層を持たず、ユーザ識別は以下の 2 系統で行われる:
+ADK Go の REST サーバーのユーザ識別は以下の 2 系統で行われる:
 
 1. `RunAgentRequest.UserId` — `POST /run`, `POST /run_sse` の JSON body
 2. `/apps/{app_name}/users/{user_id}/...` — Sessions / Artifacts / Eval API のパスセグメント

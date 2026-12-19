@@ -8,7 +8,7 @@ import (
 
 	"cloud.google.com/go/spanner"
 	"github.com/apstndb/spannerplan/plantree/reference"
-	"google.golang.org/adk/tool"
+	"google.golang.org/adk/v2/agent"
 	"google.golang.org/api/iterator"
 )
 
@@ -74,28 +74,25 @@ type AnalyzeQueryToolParams struct {
 
 type AnalyzeQueryResult struct {
 	AnalyzeQueryResult string `json:"analyzeQueryResult" jsonschema:"Analyze Query Result"`
-
-	// Error
-	Err error `json:"err" jsonschema:"Error message, if any"`
 }
 
 // AnalyzeQuery is return QueryPlan
-func AnalyzeQuery(ctx tool.Context, params AnalyzeQueryToolParams) AnalyzeQueryResult {
+func AnalyzeQuery(ctx agent.Context, params AnalyzeQueryToolParams) (AnalyzeQueryResult, error) {
 	cli, err := spanner.NewClient(ctx, fmt.Sprintf("projects/%s/instances/%s/databases/%s", params.ProjectID, params.InstanceID, params.DatabaseID))
 	if err != nil {
-		return AnalyzeQueryResult{Err: err}
+		return AnalyzeQueryResult{}, err
 	}
 	defer cli.Close()
 
 	s, err := NewStatisticsService(ctx, cli)
 	if err != nil {
-		return AnalyzeQueryResult{Err: err}
+		return AnalyzeQueryResult{}, err
 	}
 	v, err := s.AnalyzeQueryRenderTree(ctx, params.SQL)
 	if err != nil {
-		return AnalyzeQueryResult{Err: err}
+		return AnalyzeQueryResult{}, err
 	}
-	return AnalyzeQueryResult{AnalyzeQueryResult: v}
+	return AnalyzeQueryResult{AnalyzeQueryResult: v}, nil
 }
 
 type ListTotalCPUTop10ToolParams struct {
@@ -106,28 +103,25 @@ type ListTotalCPUTop10ToolParams struct {
 
 type ListTotalCPUTop10Result struct {
 	Queries []*QueryStats `json:"queries" jsonschema:"Top 10 queries by total CPU usage across the full retention of spanner_sys.query_stats_top_hour, grouped by TEXT_FINGERPRINT"`
-
-	// Error
-	Err error `json:"err" jsonschema:"Error message, if any"`
 }
 
 // ListTotalCPUTop10 is spanner_sys.query_stats_top_hourの全期間で合計CPU使用量が大きいクエリをTop10取得する
-func ListTotalCPUTop10(ctx tool.Context, params ListTotalCPUTop10ToolParams) ListTotalCPUTop10Result {
+func ListTotalCPUTop10(ctx agent.Context, params ListTotalCPUTop10ToolParams) (ListTotalCPUTop10Result, error) {
 	cli, err := spanner.NewClient(ctx, fmt.Sprintf("projects/%s/instances/%s/databases/%s", params.ProjectID, params.InstanceID, params.DatabaseID))
 	if err != nil {
-		return ListTotalCPUTop10Result{Err: err}
+		return ListTotalCPUTop10Result{}, err
 	}
 	defer cli.Close()
 
 	s, err := NewStatisticsService(ctx, cli)
 	if err != nil {
-		return ListTotalCPUTop10Result{Err: err}
+		return ListTotalCPUTop10Result{}, err
 	}
 	v, err := s.ListTotalCPUTop10(ctx)
 	if err != nil {
-		return ListTotalCPUTop10Result{Err: err}
+		return ListTotalCPUTop10Result{}, err
 	}
-	return ListTotalCPUTop10Result{Queries: v}
+	return ListTotalCPUTop10Result{Queries: v}, nil
 }
 
 type StatisticsService struct {
@@ -258,26 +252,23 @@ type ListAvgLatencyTop25ToolParams struct {
 
 type ListAvgLatencyTop25Result struct {
 	Queries []*QueryStats `json:"queries" jsonschema:"Top 25 queries by weighted average latency across the full retention of spanner_sys.query_stats_top_hour, grouped by TEXT_FINGERPRINT"`
-
-	// Error
-	Err error `json:"err" jsonschema:"Error message, if any"`
 }
 
 // ListAvgLatencyTop25 is spanner_sys.query_stats_top_hourの全期間で平均レイテンシが高いクエリをTop25取得する
-func ListAvgLatencyTop25(ctx tool.Context, params ListAvgLatencyTop25ToolParams) ListAvgLatencyTop25Result {
+func ListAvgLatencyTop25(ctx agent.Context, params ListAvgLatencyTop25ToolParams) (ListAvgLatencyTop25Result, error) {
 	cli, err := spanner.NewClient(ctx, fmt.Sprintf("projects/%s/instances/%s/databases/%s", params.ProjectID, params.InstanceID, params.DatabaseID))
 	if err != nil {
-		return ListAvgLatencyTop25Result{Err: err}
+		return ListAvgLatencyTop25Result{}, err
 	}
 	defer cli.Close()
 
 	s, err := NewStatisticsService(ctx, cli)
 	if err != nil {
-		return ListAvgLatencyTop25Result{Err: err}
+		return ListAvgLatencyTop25Result{}, err
 	}
 	v, err := s.ListAvgLatencyTop25(ctx)
 	if err != nil {
-		return ListAvgLatencyTop25Result{Err: err}
+		return ListAvgLatencyTop25Result{}, err
 	}
-	return ListAvgLatencyTop25Result{Queries: v}
+	return ListAvgLatencyTop25Result{Queries: v}, nil
 }
